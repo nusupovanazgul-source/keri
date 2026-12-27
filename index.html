@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Кері байланыс: Екі жұлдыз, бір тілек</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background: linear-gradient(135deg, #e0f2fe 0%, #f8fafc 50%, #f3e8ff 100%);
+      color: #0f172a; min-height: 100vh; padding: 24px 16px 60px;
+    }
+    .container { max-width: 820px; margin: 0 auto; }
+    .top-bar { display: flex; justify-content: flex-end; margin-bottom: 14px; }
+    .btn {
+      border: none; border-radius: 10px; padding: 11px 18px;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-outline { background: #fff; color: #0f172a; border: 1.5px solid #cbd5e1; }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .header-card {
+      background: linear-gradient(135deg, #1d4ed8, #6366f1); color: #fff;
+      padding: 26px; border-radius: 16px; margin-bottom: 18px;
+    }
+    .header-card h1 { font-size: 22px; margin-bottom: 8px; }
+    .card {
+      background: #fff; border-radius: 16px; padding: 20px 22px;
+      margin-bottom: 14px; border: 1px solid #e2e8f0;
+    }
+    .card-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+    input[type="text"], textarea {
+      width: 100%; padding: 12px; border: 1.5px solid #cbd5e1;
+      border-radius: 10px; font-size: 15px;
+    }
+    textarea { min-height: 80px; resize: vertical; }
+    .hidden { display: none !important; }
+    .fb-card {
+      background: #fff; border-radius: 14px; padding: 16px;
+      border: 1px solid #e2e8f0; margin-bottom: 12px;
+    }
+    .fb-top { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 8px; border-bottom: 1px solid #f1f5f9; padding-bottom: 6px; }
+    .fb-time { font-size: 12px; color: #64748b; font-weight: 400; }
+    .fb-item { margin-top: 6px; font-size: 14px; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="top-bar">
+    <button type="button" class="btn btn-outline" onclick="openAdmin()">🔒 Жауаптарды көру (Ұйымдастырушыға)</button>
+  </div>
+
+  <!-- ФОРМА -->
+  <div id="feedbackView">
+    <div class="header-card">
+      <h1>«Python және жасанды интеллект: жобалық жұмыстарды ұйымдастыру»</h1>
+      <p>Екі жұлдыз, бір тілек — кері байланыс формасы</p>
+    </div>
+
+    <form id="feedbackForm">
+      <div class="card">
+        <div class="card-title">Аты-жөніңіз *</div>
+        <input type="text" id="teacherName" placeholder="Мысалы: Асқар Серікұлы" required />
+      </div>
+      <div class="card">
+        <div class="card-title">⭐ 1-жұлдыз (Сәтті тұсы) *</div>
+        <textarea id="star1" placeholder="Ұнаған немесе пайдалы болған тұсы..." required></textarea>
+      </div>
+      <div class="card">
+        <div class="card-title">⭐ 2-жұлдыз (Сәтті идея) *</div>
+        <textarea id="star2" placeholder="Тағы бір сәтті мысал..." required></textarea>
+      </div>
+      <div class="card">
+        <div class="card-title">💡 Тілек (Ұсыныс) *</div>
+        <textarea id="wish" placeholder="Болашақ семинарларға тілегіңіз..." required></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; padding:14px; font-size:16px;">Кері байланысты жіберу ✓</button>
+    </form>
+  </div>
+
+  <!-- РАҚМЕТ -->
+  <div id="thankYouView" class="card hidden" style="text-align:center; padding:36px;">
+    <h2>✓ Рақмет! Кері байланысыңыз қабылданды.</h2><br>
+    <button type="button" class="btn btn-primary" onclick="showForm()">Тағы бір пікір жазу</button>
+  </div>
+
+  <!-- ҰЙЫМДАСТЫРУШЫ ПАНЕЛІ -->
+  <div id="adminView" class="hidden">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; margin-bottom:16px;">
+      <h2>⭐ Барлық жауаптар (<span id="totalCount">0</span>)</h2>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-success" onclick="exportCsv()">📥 Excel (CSV)</button>
+        <button type="button" class="btn btn-danger" onclick="clearData()">🗑 Тазалау</button>
+        <button type="button" class="btn btn-outline" onclick="showForm()">← Формаға</button>
+      </div>
+    </div>
+    <div id="feedbackCards"></div>
+  </div>
+</div>
+
+<script>
+  const ADMIN_PIN = "1234";
+  const STORAGE_KEY = "python_ai_seminar_two_stars_one_wish_v1";
+
+  function getItems() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+    catch (e) { return []; }
+  }
+
+  function showForm() {
+    document.getElementById("feedbackView").classList.remove("hidden");
+    document.getElementById("thankYouView").classList.add("hidden");
+    document.getElementById("adminView").classList.add("hidden");
+  }
+
+  document.getElementById("feedbackForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    const items = getItems();
+    items.push({
+      time: new Date().toLocaleString("kk-KZ"),
+      name: document.getElementById("teacherName").value.trim(),
+      star1: document.getElementById("star1").value.trim(),
+      star2: document.getElementById("star2").value.trim(),
+      wish: document.getElementById("wish").value.trim()
+    });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    this.reset();
+    document.getElementById("feedbackView").classList.add("hidden");
+    document.getElementById("thankYouView").classList.remove("hidden");
+  });
+
+  function openAdmin() {
+    const code = prompt("Ұйымдастырушының құпия кодын енгізіңіз:");
+    if (code === null) return;
+    if (code === ADMIN_PIN) {
+      document.getElementById("feedbackView").classList.add("hidden");
+      document.getElementById("thankYouView").classList.add("hidden");
+      document.getElementById("adminView").classList.remove("hidden");
+      renderAdmin();
+    } else {
+      alert("Құпия код қате!");
+    }
+  }
+
+  function renderAdmin() {
+    const items = getItems();
+    document.getElementById("totalCount").textContent = items.length;
+    const container = document.getElementById("feedbackCards");
+    if (items.length === 0) {
+      container.innerHTML = '<div class="card">Әзірге жауаптар жоқ.</div>';
+      return;
+    }
+    container.innerHTML = items.map((item, i) => `
+      <div class="fb-card">
+        <div class="fb-top">
+          <span>${i + 1}. ${item.name}</span>
+          <span class="fb-time">${item.time}</span>
+        </div>
+        <div class="fb-item"><strong>⭐ 1-жұлдыз:</strong> ${item.star1}</div>
+        <div class="fb-item"><strong>⭐ 2-жұлдыз:</strong> ${item.star2}</div>
+        <div class="fb-item"><strong>💡 Тілек:</strong> ${item.wish}</div>
+      </div>
+    `).join("");
+  }
+
+  function exportCsv() {
+    const items = getItems();
+    if (!items.length) return alert("Деректер жоқ.");
+    const esc = (s) => `"${String(s).replace(/"/g, '""')}"`;
+    const rows = [["№", "Уақыты", "Аты-жөні", "1-жұлдыз", "2-жұлдыз", "Тілек"].map(esc).join(";")];
+    items.forEach((x, i) => rows.push([i + 1, x.time, x.name, x.star1, x.star2, x.wish].map(esc).join(";")));
+    const blob = new Blob(["\uFEFF" + rows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "keri_baylanys.csv";
+    a.click();
+  }
+
+  function clearData() {
+    if (confirm("Барлық жауаптарды өшіресіз бе?")) {
+      localStorage.removeItem(STORAGE_KEY);
+      renderAdmin();
+    }
+  }
+</script>
+</body>
+</html>
